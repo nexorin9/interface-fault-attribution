@@ -1,0 +1,29 @@
+{
+  "_readme": "HIS 只读视图的单据状态快照（离线重放与演练用）。生产路径是 SQL 直连 CF_HIS_DSN 指向的只读视图；本文件供 `npm run classify -- --orders <本文件>` 复现影响面分类。字段与 src/adapters/sql-view/order-status-source.ts 的行映射一致。",
+  "_view": "v_biz_order",
+  "JS20261209000042": {
+    "status": "待提交",
+    "updated_at": "2026-12-09T22:20:04+08:00",
+    "dept": "医保结算科",
+    "amount": 183642.55,
+    "interface_code": "IF_SETTLE_UPLOAD"
+  },
+  "JY20261209000317": {
+    "status": "处理中",
+    "updated_at": "2026-12-09T22:16:10+08:00",
+    "dept": "检验科",
+    "interface_code": "IF_LIS_RESULT_CALLBACK"
+  },
+  "DY20261209000012": {
+    "status": "已完成",
+    "updated_at": "2026-12-09T22:19:44+08:00",
+    "dept": "门诊收费处",
+    "interface_code": "IF_MIS_PRINT"
+  },
+  "JS20261209000101": {
+    "status": "已退费",
+    "updated_at": "2026-12-09T23:02:11+08:00",
+    "dept": "门诊药房",
+    "interface_code": "IF_PHARMACY_DISPENSE"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "iterations": [
+    {
+      "version": "seed-00",
+      "label": "上一版产物（首次跑本命令前的落盘结果）",
+      "change_note": "（台账尚未建立，以上一版落盘产物播种）",
+      "generated_at": "2026-12-10T13:05:50.958Z",
+      "product": {
+        "total": 135,
+        "tp": 65,
+        "fp": 0,
+        "fn": 0,
+        "tn": 70,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "abstain_rate": 0.5185185185185185,
+        "label_agreement": 1,
+        "orphan_misjudged_as_attached": 0
+      },
+      "baseline": {
+        "total": 135,
+        "tp": 58,
+        "fp": 19,
+        "fn": 7,
+        "tn": 51,
+        "precision": 0.7532467532467533,
+        "recall": 0.8923076923076924,
+        "f1": 0.8169014084507042,
+        "abstain_rate": 0.42962962962962964,
+        "label_agreement": 0.7703703703703704,
+        "orphan_misjudged_as_attached": 5
+      }
+    },
+    {
+      "version": "iteration-01",
+      "label": "第 1 版",
+      "change_note": "precision +0.0000、recall +0.0000、孤儿误挂 +0 条；修复清单 3 条（未填 --change-note 时按指标差自动生成）",
+      "generated_at": "2026-12-10T13:08:33.756Z",
+      "product": {
+        "total": 135,
+        "tp": 65,
+        "fp": 0,
+        "fn": 0,
+        "tn": 70,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "abstain_rate": 0.5185185185185185,
+        "label_agreement": 1,
+        "orphan_misjudged_as_attached": 0
+      },
+      "baseline": {
+        "total": 135,
+        "tp": 58,
+        "fp": 19,
+        "fn": 7,
+        "tn": 51,
+        "precision": 0.7532467532467533,
+        "recall": 0.8923076923076924,
+        "f1": 0.8169014084507042,
+        "abstain_rate": 0.42962962962962964,
+        "label_agreement": 0.7703703703703704,
+        "orphan_misjudged_as_attached": 5
+      }
+    },
+    {
+      "version": "iteration-02",
+      "label": "第 2 版",
+      "change_note": "precision +0.0000、recall +0.0000、孤儿误挂 +0 条；修复清单 3 条（未填 --change-note 时按指标差自动生成）",
+      "generated_at": "2026-12-11T06:34:44.903Z",
+      "product": {
+        "total": 135,
+        "tp": 65,
+        "fp": 0,
+        "fn": 0,
+        "tn": 70,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "abstain_rate": 0.5185185185185185,
+        "label_agreement": 1,
+        "orphan_misjudged_as_attached": 0
+      },
+      "baseline": {
+        "total": 135,
+        "tp": 58,
+        "fp": 19,
+        "fn": 7,
+        "tn": 51,
+        "precision": 0.7532467532467533,
+        "recall": 0.8923076923076924,
+        "f1": 0.8169014084507042,
+        "abstain_rate": 0.42962962962962964,
+        "label_agreement": 0.7703703703703704,
+        "orphan_misjudged_as_attached": 5
+      }
+    },
+    {
+      "version": "iteration-03",
+      "label": "第 3 版",
+      "change_note": "precision +0.0000、recall +0.0000、孤儿误挂 +0 条；修复清单 3 条（未填 --change-note 时按指标差自动生成）",
+      "generated_at": "2026-12-11T06:55:53.534Z",
+      "product": {
+        "total": 135,
+        "tp": 65,
+        "fp": 0,
+        "fn": 0,
+        "tn": 70,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "abstain_rate": 0.5185185185185185,
+        "label_agreement": 1,
+        "orphan_misjudged_as_attached": 0
+      },
+      "baseline": {
+        "total": 135,
+        "tp": 58,
+        "fp": 19,
+        "fn": 7,
+        "tn": 51,
+        "precision": 0.7532467532467533,
+        "recall": 0.8923076923076924,
+        "f1": 0.8169014084507042,
+        "abstain_rate": 0.42962962962962964,
+        "label_agreement": 0.7703703703703704,
+        "orphan_misjudged_as_attached": 5
+      }
+    }
+  ]
+}

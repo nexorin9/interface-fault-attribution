@@ -1,0 +1,60 @@
+# ---- 凭据与本地环境（绝不提交）----
+.env
+.env.local
+.env.*.local
+
+# ---- 依赖与构建产物 ----
+node_modules/
+dist/
+out/
+build/
+target/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# ---- 运行时数据（本机台账、下载语料、生成语料）----
+# data/ 下只随仓库发布「错误码字典」这一份静态数据；
+# 本机台账（*.sqlite）与下载来的公开语料（data/public/）都是运行期产物，不提交。
+data/*
+!data/error-codes.json
+logs/
+*.log
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# ---- 缓存与临时文件 ----
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+tmp/
+temp/
+*.pyc
+*.pyo
+*.tmp
+*.temp
+
+# ---- 编排元数据（round 级文件，不属于本项目）----
+score.json
+
+# ---- 明确保留（不得被上面的规则排除）----
+# qrcode.jpg         —— README「关注我们」区块引用
+# data/error-codes.json —— 错误码字典（界面与 CLI 的唯一口径，缺了程序起不来，必须随仓库发布）
+# tests/gold/        —— 人工标注金标准夹具，是「判得对」的唯一证据
+# tests/stress/      —— 合成压力语料（不参与通过判定）
+# tests/samples/     —— 真实形态日志夹具（含 .log 文件，必须随仓库提交）
+# docs/screenshots/  —— 真实运行截图
+!qrcode.jpg
+!data/error-codes.json
+!tests/gold/
+!tests/gold/**
+!tests/stress/
+!tests/stress/**
+!tests/samples/
+!tests/samples/**
+!docs/screenshots/

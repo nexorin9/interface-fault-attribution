@@ -1,0 +1,206 @@
+/* =============================================================================
+ * 接口故障归因系统 · 设计令牌（唯一真源）
+ * -----------------------------------------------------------------------------
+ * 机器可读副本：design-system/tokens.json（两者由 tests/test_tokens.ts 校验一致）
+ * 说明文档：docs/DESIGN.md
+ *
+ * 硬约束（uis/UI_BASELINE.md）：
+ *   1. 令牌先行 —— 颜色 / 字号 / 间距 / 圆角 / 阴影 / 动效时长一律走本文件；
+ *      业务代码里除 `0`、`1px`、`100%` 外不得出现裸值。
+ *   2. 一屏一个主角 —— 主色只用于主按钮、选中态、关键数据，不做大面积背景。
+ *   3. 七态齐备 —— 默认 / 悬停 / 按下 / 焦点可见 / 禁用 / 加载 / 空与错，
+ *      状态不得只靠颜色承载（WCAG 1.4.1），必须同时给图标或文字。
+ *
+ * 字号用 rem（16px 根），等价 px 写在注释里：尊重浏览器字号偏好（WCAG 1.4.4），
+ * 同时避免 `font-size: NNpx` 形式的裸值。
+ * ========================================================================== */
+
+:root {
+  /* === 1. 中性层（页面结构与文字）===================================== */
+  --color-bg-page: #F7F8F8;        /* 页面背景：比纯白柔和，长时间看不刺眼 */
+  --color-bg-card: #FFFFFF;        /* 卡片背景：靠 hairline 与轻阴影分层 */
+  --color-bg-subtle: #F1F3F4;      /* 表头 / 分组底色 */
+  --color-bg-hover: #F4F6F7;       /* 行悬停 */
+  --color-bg-selected: #E6F1F2;    /* 选中行 / 选中侧栏项 */
+  --color-bg-disabled: #F1F3F4;    /* 禁用态底色 */
+  --color-bg-inverse: #1A1F24;     /* 反色底（仅用于 tooltip 等极少量场景） */
+
+  --color-border: #E3E7EA;          /* 分隔线，1px hairline */
+  --color-border-strong: #CFD6DB;  /* 输入框边框 / 需要更明确的分隔 */
+  --color-border-focus: #0F5C6B;   /* 聚焦边框 */
+
+  --color-text-primary: #1A1F24;   /* 主文字，不用纯黑 */
+  --color-text-secondary: #5B6670; /* 说明、时间、来源 */
+  --color-text-tertiary: #98A2AC;  /* 仅 placeholder 与禁用态 */
+  --color-text-inverse: #FFFFFF;   /* 深底上的文字 */
+  --color-text-link: #0F5C6B;      /* 可点击文本（正文级对比度 7.6:1） */
+
+  /* === 2. 主色（唯一）================================================== */
+  /* 深青：医院识别色系。主色只用于主按钮、选中态、关键数据。 */
+  --color-primary: #0F5C6B;
+  --color-primary-hover: #0C4B58;
+  --color-primary-active: #0A3E49;
+  --color-primary-subtle: #E6F1F2; /* 浅底：选中行、标签底 */
+  --color-primary-border: #9CC7CE; /* 主色描边 */
+  --color-on-primary: #FFFFFF;     /* 主色底上的文字 */
+
+  /* === 3. 语义四色（状态专用，不得挪用为装饰）========================= */
+  /* danger —— 失败、必须处理 */
+  --color-danger: #B42318;
+  --color-danger-hover: #912018;
+  --color-danger-active: #7A1710;
+  --color-danger-subtle: #FEF3F2;
+  --color-danger-border: #FDA29B;
+  --color-on-danger: #FFFFFF;
+
+  /* warning —— 待确认、临界、孤儿与歧义事件 */
+  --color-warning: #B54708;
+  --color-warning-hover: #93370D;
+  --color-warning-active: #7A2E0A;
+  --color-warning-subtle: #FFFAEB;
+  --color-warning-border: #FEC84B;
+  --color-on-warning: #FFFFFF;
+
+  /* success —— 通过、已闭环、已派单 */
+  --color-success: #067647;
+  --color-success-hover: #085D3A;
+  --color-success-active: #074C31;
+  --color-success-subtle: #ECFDF3;
+  --color-success-border: #A6F4C5;
+  --color-on-success: #FFFFFF;
+
+  /* info —— 提示、说明、降级提示 */
+  --color-info: #175CD3;
+  --color-info-hover: #1449A8;
+  --color-info-active: #123E8A;
+  --color-info-subtle: #EFF8FF;
+  --color-info-border: #84CAFF;
+  --color-on-info: #FFFFFF;
+
+  /* === 4. 焦点环 ======================================================== */
+  --color-ring: #0F5C6B;           /* 浅底上的焦点环，与相邻色 ≥ 3:1 */
+  --color-ring-inverse: #FFFFFF;   /* 主色 / 深色底上的焦点环 */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* === 5. 字体 ========================================================== */
+  /* 不联网加载中文字体：院内网通常出不去。Windows 落微软雅黑，Mac 落苹方。 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  /* 等宽只用于原始日志行、单号、金额、文件路径 */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-2xs: 0.6875rem;  /* 11px 辅助标记、单位、图表轴标签 */
+  --text-xs: 0.75rem;     /* 12px 表头、辅助说明、标签 */
+  --text-sm: 0.8125rem;   /* 13px 表格正文、紧凑列表、等宽日志行 */
+  --text-base: 0.875rem;  /* 14px 正文、表单、按钮（界面基数 14，非 16） */
+  --text-lg: 1rem;        /* 16px 区块标题、强调正文 */
+  --text-xl: 1.25rem;     /* 20px 页面内小节标题 */
+  --text-2xl: 1.625rem;   /* 26px 页面主标题 */
+  --text-3xl: 2rem;       /* 32px 概览数字、大屏标题 */
+
+  --leading-tight: 1.25;   /* 标题 */
+  --leading-normal: 1.5;   /* 正文 */
+  --leading-table: 1.35;   /* 表格 */
+  --leading-number: 1.1;   /* 数字卡片 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;  /* 700 以上在中文里会糊 */
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.02em; /* 仅用于小型全大写拉丁标记，中文不适用 */
+
+  /* === 6. 间距（4 为基数，8 为主格）=================================== */
+  --space-1: 4px;   /* 图标与文字间距 */
+  --space-2: 8px;   /* 相邻控件、紧凑单元格 */
+  --space-3: 12px;  /* 表单行内间距 */
+  --space-4: 16px;  /* 卡片内边距、常规区块间距 */
+  --space-5: 20px;  /* 宽松内边距 */
+  --space-6: 24px;  /* 区块之间 */
+  --space-8: 32px;  /* 大区块之间 */
+  --space-10: 40px; /* 页面顶部留白 */
+  --space-12: 48px; /* 页面级留白 */
+
+  /* === 7. 布局与表格 ==================================================== */
+  --layout-sidebar-width: 240px;   /* 左侧栏固定宽 */
+  --layout-content-max: 1280px;    /* 内容区最大宽，居中 */
+  --layout-page-padding: 24px;     /* 页面边距 */
+  --layout-panel-gap: 16px;        /* 五个分区间距 */
+  --layout-panel-width: 360px;     /* 右侧结论单草稿面板固定宽 */
+  --layout-topbar-height: 56px;    /* 顶部状态条高度 */
+  --table-header-height: 40px;
+  --table-row-height: 36px;        /* 标准行 */
+  --table-row-height-compact: 32px;/* 紧凑行 */
+  --table-row-height-active: 44px; /* 可点击行（触达尺寸 ≥ 24×24，WCAG 2.5.8） */
+  --control-height-sm: 32px;
+  --control-height-md: 36px;
+  --control-height-lg: 44px;       /* 移动档最小触达 */
+
+  /* === 8. 圆角与阴影（三级，不超过三级）=============================== */
+  --radius-sm: 4px;
+  --radius-md: 6px;   /* 按钮默认圆角 */
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(26, 31, 36, 0.06);
+  --shadow-overlay: 0 4px 12px rgba(26, 31, 36, 0.10);
+  --shadow-modal: 0 12px 32px rgba(26, 31, 36, 0.16);
+
+  /* === 9. 动效（四档，只允许在三处使用）=============================== */
+  --dur-1: 120ms;  /* 按钮按下、勾选切换 */
+  --dur-2: 180ms;  /* 悬停、展开、tooltip */
+  --dur-3: 240ms;  /* 面板、抽屉、结论单草稿进出 */
+  --dur-4: 320ms;  /* 视图切换（事件 ⇄ 清单 ⇄ 结论单预览） */
+
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: ease-in-out;
+
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 12px;
+  --motion-distance-lg: 24px;  /* 位移幅度上限 24px */
+
+  /* === 10. 层级 ========================================================= */
+  --z-base: 0;
+  --z-sticky: 10;   /* 粘性表头 */
+  --z-drawer: 20;   /* 右侧证据面板 */
+  --z-modal: 30;    /* 对话框 */
+  --z-toast: 40;    /* 全局提示 */
+}
+
+/* =============================================================================
+ * 全局基线规则
+ * ========================================================================== */
+
+/* 焦点可见：禁止 outline:none 了事。键盘用户必须看得见自己在哪。 */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* 主色底上的元素用反色焦点环，保证与相邻色 ≥ 3:1。 */
+.btn-primary:focus-visible,
+.on-primary:focus-visible {
+  outline-color: var(--color-ring-inverse);
+}
+
+/* 数字列等宽对齐：表格数值列、金额、计数、时间戳、耗时。 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 降级：动效降到 0.01ms，只保留最终状态，布局不变。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

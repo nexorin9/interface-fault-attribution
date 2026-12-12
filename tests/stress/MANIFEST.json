@@ -1,0 +1,124 @@
+{
+  "generator": "scripts/gen-gateway-logs.ts",
+  "seed": 20261210,
+  "note": "本目录为合成压力语料，只用于鲁棒性与吞吐测量，不参与通过判定（准确率只认 tests/gold/）",
+  "files": [
+    {
+      "name": "gw-stress-2026-12-01.log",
+      "bytes": 28959,
+      "sha256": "ec0697c2938531beb55d82cd00f0974ea819156452d4b21d9b0715ef67c4458a"
+    },
+    {
+      "name": "gw-stress-2026-12-02.log",
+      "bytes": 28902,
+      "sha256": "b34446dda2dff609fa2ef1c003b338044100d9f0c7b5d245430af53d42ec0752"
+    },
+    {
+      "name": "gw-stress-2026-12-03.log",
+      "bytes": 28981,
+      "sha256": "2df56981b45afe03f00b672b02bdca0f874c7f9238fc810593b450100b21fd4d"
+    },
+    {
+      "name": "gw-stress-2026-12-04.log",
+      "bytes": 29958,
+      "sha256": "27236a087c1fc9d78e4918da00f5723ffd56d8e66fc3d54eb615084df0d4b393"
+    },
+    {
+      "name": "gw-stress-2026-12-05.log",
+      "bytes": 30322,
+      "sha256": "b935f51f7fbcf62b9042d64400ace7c08a248204712a4b4ed1e4bf7bd3f05670"
+    },
+    {
+      "name": "gw-stress-2026-12-06.log",
+      "bytes": 28576,
+      "sha256": "79f4ef24a6ca1b5394749c07833fb0c56464e750ee7fc311e8b7fee65f116e16"
+    },
+    {
+      "name": "gw-stress-2026-12-07.log",
+      "bytes": 30040,
+      "sha256": "99037ea5c595257d122613681fe5953883b0bef49bab2870291d0b822a6b83ed"
+    },
+    {
+      "name": "gw-stress-2026-12-08.log",
+      "bytes": 31734,
+      "sha256": "e0a2b673af3e2c59979f0bc6474731beb82b6cf988ea7d87ff73100b12b13c26"
+    },
+    {
+      "name": "gw-stress-2026-12-09.log",
+      "bytes": 29288,
+      "sha256": "da3cc91ceca3d6715150482763cfba8fc81440166362f6c0553d25eb7694af58"
+    },
+    {
+      "name": "gw-stress-2026-12-10.log",
+      "bytes": 28779,
+      "sha256": "1dba98e58f2838f45f5b58b393372c685d3d3bf6ee662fa4cd9ff01b51941fbd"
+    },
+    {
+      "name": "gw-stress-2026-12-11.log",
+      "bytes": 30747,
+      "sha256": "77794bb7b27c7d6b5db1185c10fd28de610017067ce28e84754c338f8b645e9f"
+    },
+    {
+      "name": "gw-stress-2026-12-12.log",
+      "bytes": 29147,
+      "sha256": "c50de89471bbd8e568cd4b0b4561e37722837ab98a50746fe5b0c5abea2e5877"
+    },
+    {
+      "name": "gw-stress-2026-12-13.log",
+      "bytes": 28963,
+      "sha256": "1710e9bca9a3001860181c153611e505abf71ec4ce2ea5124eab82bbbd28d767"
+    },
+    {
+      "name": "gw-stress-2026-12-14.log",
+      "bytes": 29158,
+      "sha256": "6bb398d1174e72025f4f07e1d64cc9db205374ed3ab6488bce10ada7b7f735b7"
+    },
+    {
+      "name": "gw-stress-2026-12-15.log",
+      "bytes": 29385,
+      "sha256": "d57e31c081fa0cea02293296fcd3db49548c7f26cffe5bc4f0d8427b2f395406"
+    },
+    {
+      "name": "gw-stress-2026-12-16.log",
+      "bytes": 29642,
+      "sha256": "b820e31a2b8e75852d15267db9a89aabacc0701a8e2799fa1e8b9c45bba2823c"
+    },
+    {
+      "name": "gw-stress-2026-12-17.log",
+      "bytes": 31279,
+      "sha256": "05532c34387009bd2af8ea80707ac9caf804e1366249cee16bb8bd6ca910cd85"
+    },
+    {
+      "name": "gw-stress-2026-12-18.log",
+      "bytes": 28215,
+      "sha256": "89cdd6cf3a3c389a935d2a57a83bfe091dae2ecf00743ff030460e88ca6221cd"
+    },
+    {
+      "name": "gw-stress-2026-12-19.log",
+      "bytes": 31986,
+      "sha256": "7fb5612829d10a236d856b8772b4d30c1c39e40f645e000fd8c9c16ddfbda823"
+    },
+    {
+      "name": "gw-stress-2026-12-20.log",
+      "bytes": 30109,
+      "sha256": "725ba9fd9903e3685d414d7c70883e8360d74dc859e5e35330a655b8b24f4633"
+    }
+  ],
+  "tree_sha256": "e5519e3802c226e9cd4fc51a20bf9566c6a3ec299cb382096b0954fa224d11c7",
+  "stats": {
+    "lines": 5363,
+    "failure_records": 2443,
+    "events": 2209,
+    "settled": 1799,
+    "orphan": 209,
+    "ambiguous": 201,
+    "blank_lines": 1191,
+    "info_lines": 360,
+    "continuation_lines": 1132,
+    "truncated_lines": 1,
+    "missing_field_lines": 236,
+    "gbk_lines": 539,
+    "gb18030_lines": 6,
+    "utf8_lines": 4818
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "version": "2026-12-10",
+  "note": "本院接口目录。事件指纹与归属路由都以它为准：目录里没有的接口编码会被标记 unknown_interface 并单独计数，事件不会被丢弃。新接口上线后请在此登记并同步提交。 scope 一列是本院的「语义范围」（数据接口 / 批量 / 设备 / 打印 / 报文 / 护理），未知错误码归类时用它收窄候选类别。",
+  "unregistered_on_purpose": "tests/stress/ 里合成的 IF_EXTERNAL_VENDOR_* 编码刻意不登记，用于验证「未登记接口不丢事件」这条路径。",
+  "interfaces": [
+    {
+      "code": "IF_SETTLE_UPLOAD",
+      "name": "医保结算清单上传",
+      "system": "医保结算平台",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗",
+      "note": "科室报障「结算清单上传失败」多半指这条"
+    },
+    {
+      "code": "IF_SETTLE_BATCH_UPLOAD",
+      "name": "医保结算清单批量上传",
+      "system": "医保结算平台",
+      "direction": "outbound",
+      "scope": "批量",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_INSURANCE_UPLOAD",
+      "name": "医保参保与费用上传",
+      "system": "医保结算平台",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_INSURANCE_CARD",
+      "name": "医保电子凭证读卡",
+      "system": "医保结算平台",
+      "direction": "inbound",
+      "scope": "设备",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_BATCH_SETTLE",
+      "name": "夜间批量结算",
+      "system": "HIS 结算批处理",
+      "direction": "outbound",
+      "scope": "批量",
+      "owner": "信息科值班工程师",
+      "note": "夜间批量失败事件的主要来源，成簇归因走这条"
+    },
+    {
+      "code": "IF_PATIENT_BILL_SYNC",
+      "name": "患者账单同步",
+      "system": "HIS 费用中心",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_BILL_VOID",
+      "name": "退费与费用作废同步",
+      "system": "HIS 费用中心",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗",
+      "note": "退费后需触发归属边重算"
+    },
+    {
+      "code": "IF_LIS_RESULT_CALLBACK",
+      "name": "检验结果回传",
+      "system": "LIS",
+      "direction": "inbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_LIS_ORDER",
+      "name": "检验申请下推",
+      "system": "LIS",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_EXAM_ORDER_PUSH",
+      "name": "检查申请下推",
+      "system": "PACS / RIS",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_EXAM_CALLBACK",
+      "name": "检查结果回传",
+      "system": "PACS / RIS",
+      "direction": "inbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_EXAM_CALLBACK_V2",
+      "name": "检查结果回传（第二版）",
+      "system": "PACS / RIS",
+      "direction": "inbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗",
+      "note": "与 IF_EXAM_CALLBACK 并存期间，两条日志不要混进同一事件"
+    },
+    {
+      "code": "IF_PHARMACY_DISPENSE",
+      "name": "药房发药回写",
+      "system": "HIS 药房",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_DRUG_ORDER_PUSH",
+      "name": "药品医嘱下推",
+      "system": "HIS 药房",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_CONSUME_APPLY",
+      "name": "耗材申请下推",
+      "system": "SPD 耗材",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_CONSUME_ISSUE",
+      "name": "耗材发放回写",
+      "system": "SPD 耗材",
+      "direction": "inbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_MIS_PRINT",
+      "name": "自助机票据打印",
+      "system": "自助机（MIS）",
+      "direction": "inbound",
+      "scope": "打印",
+      "owner": "信息科值班工程师",
+      "note": "「自助机打印报错」报障指向这条"
+    },
+    {
+      "code": "IF_REPORT_PRINT",
+      "name": "报告单打印",
+      "system": "PACS / RIS",
+      "direction": "inbound",
+      "scope": "打印",
+      "owner": "信息科值班工程师"
+    },
+    {
+      "code": "IF_HIS_SYNTAX",
+      "name": "HIS 报文语法校验",
+      "system": "ESB 报文网关",
+      "direction": "outbound",
+      "scope": "报文",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_INFUSION_ACK",
+      "name": "输液叫号确认",
+      "system": "护理呼叫系统",
+      "direction": "inbound",
+      "scope": "护理",
+      "owner": "信息科值班工程师"
+    },
+    {
+      "code": "IF_DISCHARGE_SUMMARY",
+      "name": "出院小结同步",
+      "system": "电子病历",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    },
+    {
+      "code": "IF_REGISTRATION",
+      "name": "挂号与退号",
+      "system": "HIS 门诊",
+      "direction": "outbound",
+      "scope": "数据接口",
+      "owner": "信息科接口集成岗"
+    }
+  ]
+}

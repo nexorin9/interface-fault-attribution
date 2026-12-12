@@ -1,0 +1,54 @@
+{
+  "_readme": "三 adapter 一致性测试的**同一份样例**。同一件事（一次结算清单上传失败）分别用三种现场形态表达：网关错误日志行、HIS 只读视图行、院内 ITSM 工单。三份形态文件（gateway-conformance.log / his-view-row.json / itsm-ticket.json）必须讲的是同一件事 —— 测试会逐项核对它们与本文件的事实一致。expected 给出三条路各自应产出的统一记录规范形状：能表达的事实有值，表达不了的一律空串（不臆造）。",
+  "_source": "按真实字段格式手工编排的样例（非院内生产日志摘录）。",
+  "fact": {
+    "interface_code": "IF_SETTLE_UPLOAD",
+    "business_key": "JS20261209000042",
+    "request_serial": "REQ20261209001173",
+    "error_code": "ORA-12541",
+    "occurred_at": "2026-12-09T22:14:07.331+08:00",
+    "order_status": "待提交",
+    "amount": "183642.55",
+    "dept": "医保结算科",
+    "ticket_id": "TK-2026-1209-0001",
+    "ticket_status": "closed"
+  },
+  "expected": {
+    "file-drop": {
+      "interface_code": "IF_SETTLE_UPLOAD",
+      "occurred_at": "2026-12-09T22:14:07.331+08:00",
+      "business_key": "JS20261209000042",
+      "request_serial": "REQ20261209001173",
+      "error_code": "ORA-12541",
+      "order_status": "",
+      "amount": "",
+      "dept": "",
+      "ticket_id": "",
+      "ticket_status": ""
+    },
+    "sql-view": {
+      "interface_code": "IF_SETTLE_UPLOAD",
+      "occurred_at": "2026-12-09T22:14:07.331+08:00",
+      "business_key": "JS20261209000042",
+      "request_serial": "",
+      "error_code": "",
+      "order_status": "待提交",
+      "amount": "183642.55",
+      "dept": "医保结算科",
+      "ticket_id": "",
+      "ticket_status": ""
+    },
+    "http-itsm": {
+      "interface_code": "IF_SETTLE_UPLOAD",
+      "occurred_at": "2026-12-09T22:14:07.331+08:00",
+      "business_key": "",
+      "request_serial": "",
+      "error_code": "",
+      "order_status": "",
+      "amount": "",
+      "dept": "",
+      "ticket_id": "TK-2026-1209-0001",
+      "ticket_status": "closed"
+    }
+  }
+}

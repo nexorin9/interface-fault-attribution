@@ -1,0 +1,12 @@
+{
+  "_readme": "HIS 只读视图 `v_biz_order` 里与网关失败日志对得上的那一行（离线重放用）。字段名与 src/adapters/sql-view/columns.ts 的候选列名一致。",
+  "view": "v_biz_order",
+  "row": {
+    "business_key": "JS20261209000042",
+    "status": "待提交",
+    "amount": "183642.55",
+    "dept": "医保结算科",
+    "updated_at": "2026-12-09T22:14:07.331+08:00",
+    "interface_code": "IF_SETTLE_UPLOAD"
+  }
+}

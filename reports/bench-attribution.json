@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-12-11T06:50:23.681Z",
+  "tool": "接口故障归因系统 · 端到端基准",
+  "baseline": {
+    "minutes_min": 30,
+    "minutes_max": 60,
+    "source": "信息科现做法的一线记录值（流程基线，非本轮实测）"
+  },
+  "product": {
+    "elapsed_ms": 269.675249,
+    "elapsed_seconds": 0.269675249,
+    "target_seconds": 3,
+    "achieved": true,
+    "phases": [
+      {
+        "label": "投递 → 归因",
+        "command": "node src/cli/slice.ts --log-dir tests/samples/gateway --out out/bench/case/attribution.jsonl --report out/bench/case/disambiguation-report.md --db out/bench/case/bench.sqlite",
+        "elapsed_ms": 108.764042,
+        "exit_code": 0
+      },
+      {
+        "label": "影响面判定",
+        "command": "node src/cli/classify.ts --orders tests/samples/his-view/orders-snapshot.json --db out/bench/case/bench.sqlite --out out/bench/case/impact-classification.json",
+        "elapsed_ms": 80.735791,
+        "exit_code": 0
+      },
+      {
+        "label": "影响面清单导出",
+        "command": "node src/cli/export.ts --db out/bench/case/bench.sqlite --out-dir out/bench/case --format both --stamp bench-run",
+        "elapsed_ms": 73.857916,
+        "exit_code": 0
+      },
+      {
+        "label": "结论单草案",
+        "command": "buildConclusionSheet()（核心函数，与桌面窗口同一实现）",
+        "elapsed_ms": 6.3175,
+        "exit_code": 0
+      }
+    ]
+  },
+  "outputs": {
+    "impact_rows": 5,
+    "distinct_business_keys": 4,
+    "verdict_counts": {
+      "needs_resend": 1,
+      "queued": 1,
+      "orphan": 1,
+      "reject": 1,
+      "settled": 1
+    },
+    "status_counts": {
+      "manual_pending": 4,
+      "no_action": 1
+    },
+    "rows_with_locator": 5,
+    "conclusion_sheets": 5,
+    "conclusion_entries": 3,
+    "entries_with_evidence": 3
+  },
+  "gold": {
+    "cases": 135,
+    "negative": 70,
+    "product": {
+      "tp": 65,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "baseline": {
+      "tp": 58,
+      "fp": 19,
+      "precision": 0.7532467532467533
+    }
+  },
+  "scale": {
+    "files": 20,
+    "records": 2443,
+    "events": 2209,
+    "elapsed_ms": 766.109709,
+    "peak_rss_mb": 348.96875,
+    "throughput": 116477.8099127961,
+    "settled": 1793,
+    "ambiguous": 201,
+    "orphan": 209,
+    "rejected": 6,
+    "baseline_rss_mb": 97.515625,
+    "child_elapsed_ms": 1322.227291
+  },
+  "host": {
+    "platform": "darwin arm64",
+    "node": "v26.4.0",
+    "cpus": 10
+  }
+}

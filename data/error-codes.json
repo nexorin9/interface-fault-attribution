@@ -1,0 +1,699 @@
+{
+  "version": "2026-12-11",
+  "note": "错误码字典：界面与 CLI 共用的唯一口径。一条错误码说清三件事 —— 它是什么意思（meaning）、碰到了该怎么办（remedy）、它属于哪一类（category）。新增错误码请先在此登记再进代码；字典里查不到的码一律按 UNKNOWN 显示，不发明新码。",
+  "codes": [
+    {
+      "code": "CONFIG_MISSING",
+      "label": "配置缺失",
+      "category": "config",
+      "meaning": "必填的环境变量没配，程序拿不到这条链路的凭据位或地址。",
+      "remedy": "按 .env.example 补齐对应变量名后重跑；程序会在提示里指名缺哪一个。"
+    },
+    {
+      "code": "LOG_DIR_MISSING",
+      "label": "投递目录不存在",
+      "category": "file-drop",
+      "meaning": "网关失败日志的投递目录在磁盘上找不到。",
+      "remedy": "确认 CF_GW_LOG_DIR 指向的目录存在，且网关失败日志确实往这里投。"
+    },
+    {
+      "code": "LOG_DIR_NOT_DIRECTORY",
+      "label": "投递路径不是目录",
+      "category": "file-drop",
+      "meaning": "CF_GW_LOG_DIR 指到的是一个文件而不是目录。",
+      "remedy": "把 CF_GW_LOG_DIR 改成网关失败日志实际落地的那个目录。"
+    },
+    {
+      "code": "LOG_DIR_NOT_READABLE",
+      "label": "投递目录读不了",
+      "category": "file-drop",
+      "meaning": "目录在，但当前账号读不动（权限不足）。",
+      "remedy": "检查目录权限；跑服务的账号要能读这个目录。"
+    },
+    {
+      "code": "LOG_FILE_MISSING",
+      "label": "日志文件不存在",
+      "category": "file-drop",
+      "meaning": "指定的日志文件在投递目录里找不到（可能被轮转清走了）。",
+      "remedy": "确认文件名；文件被轮转属正常，等新文件投递。"
+    },
+    {
+      "code": "ENCODING_PROBE_FAILED",
+      "label": "整份日志解不开",
+      "category": "file-drop",
+      "meaning": "一份文件的所有行都认不出编码（既不是 UTF-8 也不是 GB18030/GBK）。",
+      "remedy": "确认网关的落盘编码；该文件整份跳过，其余文件照常处理，不影响整批。"
+    },
+    {
+      "code": "LOAD_FAILED",
+      "label": "读取日志出错",
+      "category": "file-drop",
+      "meaning": "读日志过程中出了别的问题（IO 错误等）。",
+      "remedy": "看错误里的原始原因；坏行只计数不中断整批。"
+    },
+    {
+      "code": "DIRTY_LINES",
+      "label": "日志里有脏行",
+      "category": "file-drop",
+      "meaning": "这份日志里有若干行不合网关日志格式（缺字段、空行、截断、编码解不开等）。脏行已跳过并分类计数，其余记录照常产出。",
+      "remedy": "看告警里的分类明细定位是哪一类脏行；脏行只计数不中断整批，确认不是网关格式变更后可忽略。"
+    },
+    {
+      "code": "PENDING_TAIL",
+      "label": "文件末尾还没写完",
+      "category": "file-drop",
+      "meaning": "这份日志末尾还有字节没写完（网关正在写，或上一行是半行）。已完整的那部分照常处理，未写完的挂着等下次。",
+      "remedy": "不用管：文件写完后 watcher 会自动补上；持续出现说明网关侧有进程卡在写日志上。"
+    },
+    {
+      "code": "WATCH_ERROR",
+      "label": "监听投递目录出错",
+      "category": "file-drop",
+      "meaning": "监听网关日志投递目录时出了错（目录被移走、权限变化、监听器异常）。",
+      "remedy": "确认 CF_GW_LOG_DIR 指向的目录还在且可读；目录恢复后 watcher 会自动继续。"
+    },
+    {
+      "code": "FILE_READ_FAILED",
+      "label": "读取日志文件失败",
+      "category": "file-drop",
+      "meaning": "某个投递进来的日志文件读不出来（IO 错误、文件被占用等）。",
+      "remedy": "看告警里的原始原因；单个文件读不出来不中断监听，其余文件照常处理。"
+    },
+    {
+      "code": "DRIVER_UNAVAILABLE",
+      "label": "Oracle 驱动未装",
+      "category": "sql-view",
+      "meaning": "本机没有装 node-oracledb，HIS 只读视图连不了。",
+      "remedy": "在院内机上安装 oracledb 驱动；没装时 HIS 侧按「源不可用」处理，不静默当空结果。"
+    },
+    {
+      "code": "CONNECT_FAILED",
+      "label": "连不上 HIS 只读视图",
+      "category": "sql-view",
+      "meaning": "数据库监听没起、地址写错或网络不通（ORA-12541 / ORA-12154 等）。",
+      "remedy": "核对 CF_HIS_DSN 的主机、端口与服务名；确认院内网络策略没拦这条链路。"
+    },
+    {
+      "code": "CONNECT_TIMEOUT",
+      "label": "连 HIS 超时",
+      "category": "sql-view",
+      "meaning": "TCP 层连库超时，没在时限内建立连接。",
+      "remedy": "看数据库侧负载与网络；必要时调大超时但别无限等。"
+    },
+    {
+      "code": "POOL_TIMEOUT",
+      "label": "连接池取不到连接",
+      "category": "sql-view",
+      "meaning": "连接池满了、连接没归还，程序拿不到可用连接（ORA-18010 / NJS-040）。",
+      "remedy": "查是谁没归还连接；临时可调小并发取数。"
+    },
+    {
+      "code": "PERMISSION_DENIED",
+      "label": "只读账号无权限",
+      "category": "sql-view",
+      "meaning": "只读账号对视图没有 SELECT 权限（ORA-01031）。",
+      "remedy": "让 HIS 侧给这个只读账号授视图的只读权限。"
+    },
+    {
+      "code": "VIEW_NOT_FOUND",
+      "label": "视图不存在",
+      "category": "sql-view",
+      "meaning": "视图被删了、改名了，或只读账号看不到它（ORA-00942）。",
+      "remedy": "核对 CF_HIS_VIEW 的视图名；视图改名要同步改配置。"
+    },
+    {
+      "code": "VIEW_SCHEMA_CHANGED",
+      "label": "视图结构变更",
+      "category": "sql-view",
+      "meaning": "视图还在，但期望的列探测不到（字段改名 / 视图被重建，ORA-00904）。",
+      "remedy": "按提示里的期望列清单核对视图字段，改完同步视图定义。"
+    },
+    {
+      "code": "ENCODING_MISMATCH",
+      "label": "库编码对不上",
+      "category": "sql-view",
+      "meaning": "库字符集不是 UTF-8，且兜底解码也解不开（ORA-01790）。",
+      "remedy": "确认库字符集；解不开的那几行会被跳过并计数，其余行照常产出。"
+    },
+    {
+      "code": "QUERY_FAILED",
+      "label": "查询失败",
+      "category": "sql-view",
+      "meaning": "查询本身报错（其它数据库错误）。",
+      "remedy": "看错误里的原始原因；查询不成与查不到是两回事，别当成空结果。"
+    },
+    {
+      "code": "SQL_EMPTY_STATEMENT",
+      "label": "空语句",
+      "category": "sql-guard",
+      "meaning": "只读护栏收到一条空 SQL。",
+      "remedy": "检查拼查询的地方；空语句不许发出去。"
+    },
+    {
+      "code": "SQL_NOT_READ_ONLY",
+      "label": "只读护栏拦下写操作",
+      "category": "sql-guard",
+      "meaning": "语句里有 INSERT / UPDATE / DELETE / DDL，只读护栏直接拒绝。",
+      "remedy": "本产品只读 HIS；改查询口径，不要绕过护栏。"
+    },
+    {
+      "code": "SQL_MULTIPLE_STATEMENTS",
+      "label": "只读护栏拦下多语句",
+      "category": "sql-guard",
+      "meaning": "一条 SQL 里有多条语句（分号后还有内容），护栏拒绝。",
+      "remedy": "拆成单条查询；一次只取一份数据。"
+    },
+    {
+      "code": "SQL_FORBIDDEN_CONSTRUCT",
+      "label": "只读护栏拦下危险构造",
+      "category": "sql-guard",
+      "meaning": "语句里有 FOR UPDATE / INTO / DBMS_* / UTL_* / SYS.* 之类的构造。",
+      "remedy": "去掉锁定与存储过程调用；只取业务视图里的数据。"
+    },
+    {
+      "code": "SQL_PAGINATION_REQUIRED",
+      "label": "查询没带分页",
+      "category": "sql-guard",
+      "meaning": "查询没有行数上限，护栏拒绝执行。",
+      "remedy": "加上分页语法（如 ROWNUM <= ?）；上限值可配。"
+    },
+    {
+      "code": "SQL_LIMIT_EXCEEDED",
+      "label": "查询行数超上限",
+      "category": "sql-guard",
+      "meaning": "要取的行数超过护栏上限，查询根本没发出去。",
+      "remedy": "按时间窗或分页参数取数；必要时调大护栏上限。"
+    },
+    {
+      "code": "SQL_LIMIT_UNRESOLVED",
+      "label": "行数上限取不到值",
+      "category": "sql-guard",
+      "meaning": "查询里的行数上限是绑定参数，但拿不到具体值。",
+      "remedy": "把上限算出来再传进去，不要留空绑定。"
+    },
+    {
+      "code": "AUTH_INVALID",
+      "label": "令牌无效",
+      "category": "itsm",
+      "meaning": "院内系统返回 401：令牌无效或已过期。",
+      "remedy": "换 CF_ITSM_TOKEN；该错误不重试，重试多少次都是一样的结果。"
+    },
+    {
+      "code": "FORBIDDEN",
+      "label": "无权访问",
+      "category": "itsm",
+      "meaning": "院内系统返回 403：账号没有这个接口的权限。",
+      "remedy": "找院内系统管理员给这个账号开权限；该错误不重试。"
+    },
+    {
+      "code": "REQUEST_REJECTED",
+      "label": "端点拒绝请求",
+      "category": "itsm",
+      "meaning": "院内系统返回其它 4xx：地址、模型名或请求体形状不对。",
+      "remedy": "核对 CF_ITSM_BASE_URL 与请求字段；该错误不重试。"
+    },
+    {
+      "code": "RATE_LIMITED",
+      "label": "被限流",
+      "category": "itsm",
+      "meaning": "院内系统返回 429：请求太密。",
+      "remedy": "按 Retry-After 或指数退避重试；退避用尽则该源本轮不可用。"
+    },
+    {
+      "code": "TIMEOUT",
+      "label": "请求超时",
+      "category": "itsm",
+      "meaning": "单次 HTTP 往返超过时限，没拿到回执。",
+      "remedy": "查院内系统负载；结果未知时进待重投队列，不自动重发。"
+    },
+    {
+      "code": "SERVER_ERROR",
+      "label": "服务端错误",
+      "category": "itsm",
+      "meaning": "院内系统返回 5xx。",
+      "remedy": "退避重试；仍失败则进待重投队列等人处理。"
+    },
+    {
+      "code": "NETWORK_ERROR",
+      "label": "连不上",
+      "category": "itsm",
+      "meaning": "连接被拒 / DNS 解析失败 / 连接被重置。",
+      "remedy": "确认院内网络策略与地址；结果未知时进待重投队列。"
+    },
+    {
+      "code": "RECEIPT_ERROR",
+      "label": "回执错误码",
+      "category": "itsm",
+      "meaning": "HTTP 200，但响应体里的业务回执码表示失败。",
+      "remedy": "按回执码找院内系统那边对账；本产品不重试不改写业务状态。"
+    },
+    {
+      "code": "BAD_RESPONSE",
+      "label": "响应结构不对",
+      "category": "itsm",
+      "meaning": "响应不是合法 JSON，或结构与约定不符（回执说成功却没给工单号）。",
+      "remedy": "核对院内系统的实际响应字段；认不出时明确报错，不静默当空结果。"
+    },
+    {
+      "code": "PAGE_FAILED",
+      "label": "翻页中途失败",
+      "category": "itsm",
+      "meaning": "工单历史翻到某一页时该页失败（前面几页已取到）。",
+      "remedy": "已取数据保留并标「部分成功」；稍后重跑补齐缺页。"
+    },
+    {
+      "code": "REQUEST_INVALID",
+      "label": "出站请求体不合法",
+      "category": "outbound",
+      "meaning": "本地校验不过：缺幂等键 / 接口编码 / 确认人，请求根本没资格发出去。",
+      "remedy": "按提示补齐结论单要素；该错误不重试。"
+    },
+    {
+      "code": "MODEL_UNREACHABLE",
+      "label": "模型端点不可达",
+      "category": "model",
+      "meaning": "连不上模型网关（连接失败 / DNS 失败）。",
+      "remedy": "核对 CF_MODEL_BASE_URL 与院内网络策略；本轮自动退回规则对账，事件不被丢。"
+    },
+    {
+      "code": "MODEL_TIMEOUT",
+      "label": "模型调用超时",
+      "category": "model",
+      "meaning": "模型在时限内没返回。",
+      "remedy": "看模型端点负载；本轮自动退回规则对账，事件不被丢。"
+    },
+    {
+      "code": "MODEL_SERVER_ERROR",
+      "label": "模型服务端报错",
+      "category": "model",
+      "meaning": "模型网关返回 5xx。",
+      "remedy": "重试或换端点；本轮自动退回规则对账。"
+    },
+    {
+      "code": "MODEL_AUTH_INVALID",
+      "label": "模型凭据无效",
+      "category": "model",
+      "meaning": "模型网关返回 401 / 403：密钥不对或没权限。",
+      "remedy": "换 CF_MODEL_API_KEY；自动路径就此停止，须人工修好配置。"
+    },
+    {
+      "code": "MODEL_SCHEMA_INVALID",
+      "label": "结构化输出不合法",
+      "category": "model",
+      "meaning": "模型返回的内容重试一次后仍不符合结构约定。",
+      "remedy": "查提示模板版本；本轮该条按拒答处理，其余条目照常采纳，不放行半成品。"
+    },
+    {
+      "code": "MODEL_REQUEST_REJECTED",
+      "label": "模型端点拒绝请求",
+      "category": "model",
+      "meaning": "模型网关返回 4xx（且非 401/403）：端点地址或模型名配错了。",
+      "remedy": "核对 CF_MODEL_BASE_URL 与 CF_MODEL_NAME；自动路径停止。"
+    },
+    {
+      "code": "MODEL_NOT_CONFIGURED",
+      "label": "没配模型端点",
+      "category": "model",
+      "meaning": "凭据位没配，模型这条路径整个不可用。",
+      "remedy": "按 .env.example 配齐模型网关三项；不配就走确定性规则路径。"
+    },
+    {
+      "code": "MODEL_UNAVAILABLE",
+      "label": "模型不可用",
+      "category": "model",
+      "meaning": "归类任务要用模型，但模型这条路走不通（超时 / 5xx / 凭据无效 / 结构不合法）。",
+      "remedy": "该条转人工判读，不硬归类；先按上面的模型类错误码修根因。"
+    },
+    {
+      "code": "MODEL_UNDECIDED",
+      "label": "模型判不出来",
+      "category": "model",
+      "meaning": "模型明说归不了类（undecided）。",
+      "remedy": "转人工判读；这类不写进错误码字典。"
+    },
+    {
+      "code": "CATEGORY_OUT_OF_RANGE",
+      "label": "归类越界",
+      "category": "model",
+      "meaning": "模型给的类别不在候选集合内（越界或自造）。",
+      "remedy": "该条转人工；模型不写进错误码字典。"
+    },
+    {
+      "code": "EVIDENCE_REF_UNKNOWN",
+      "label": "证据编号不存在",
+      "category": "model",
+      "meaning": "模型引用了加载证据集里没有的编号（杜撰的行号）。",
+      "remedy": "该条拒答；查提示模板里的证据编号规则。"
+    },
+    {
+      "code": "INSUFFICIENT_SIMILAR_SAMPLES",
+      "label": "相似样本不足",
+      "category": "model",
+      "meaning": "字典外的错误码检索不到足够像的历史样本。",
+      "remedy": "转人工判读；样本攒够了再归类，不硬猜。"
+    },
+    {
+      "code": "NO_INTERFACE_CODE",
+      "label": "缺接口编码",
+      "category": "attribution",
+      "meaning": "这条失败记录里没有接口编码，认不出是哪条接口出的事。",
+      "remedy": "这条事件只计数不产出结论；查网关日志模板为什么没落这个字段。"
+    },
+    {
+      "code": "NO_REQUEST_SERIAL",
+      "label": "缺请求流水号",
+      "category": "attribution",
+      "meaning": "这条失败记录里没有请求流水号，认不出是哪次调用。",
+      "remedy": "这条事件只计数不产出结论；查网关日志模板。"
+    },
+    {
+      "code": "NO_ERROR_CODE",
+      "label": "缺错误码",
+      "category": "attribution",
+      "meaning": "这条失败记录里没有错误码，判不出失败类型。",
+      "remedy": "这条事件只计数不产出结论；查网关日志模板。"
+    },
+    {
+      "code": "NO_TIMESTAMP",
+      "label": "缺时间戳",
+      "category": "attribution",
+      "meaning": "这条失败记录里没有可解析的时间戳，跨源时间窗对齐无从谈起。",
+      "remedy": "这条事件只计数不产出结论；查网关日志时间格式。"
+    },
+    {
+      "code": "NO_BUSINESS_KEY",
+      "label": "无主事件",
+      "category": "attribution",
+      "meaning": "从日志里抽不到任何业务单号，这条失败调用认不出影响哪张单。",
+      "remedy": "按接口编码到 HIS 只读视图做时间窗对齐；仍找不到就转人工。"
+    },
+    {
+      "code": "MALFORMED_BUSINESS_KEY",
+      "label": "单号形状不合法",
+      "category": "attribution",
+      "meaning": "抽到像业务单号的东西，但位数不对、含分隔符或含全角字符。",
+      "remedy": "这条事件转人工；查上游是不是把别的字段写进了单号位。"
+    },
+    {
+      "code": "AMBIGUOUS_BUSINESS_KEY",
+      "label": "多主歧义",
+      "category": "attribution",
+      "meaning": "一行日志里出现了两个互不相容的业务单号。",
+      "remedy": "先按接口语义与时间窗做确定性收敛；收敛不了转人工判读，不替人选一张单。"
+    },
+    {
+      "code": "KEY_KIND_MISMATCH",
+      "label": "单号种类与接口不符",
+      "category": "attribution",
+      "meaning": "结算接口上出现了打印单号这类语义对不上的单号。",
+      "remedy": "这条事件转人工；核对接口目录里的单号种类约定。"
+    },
+    {
+      "code": "MALFORMED_REQUEST_SERIAL",
+      "label": "流水号形状不可信",
+      "category": "attribution",
+      "meaning": "请求流水号不符合约定格式（不是 REQ + 8 位日期 + 可选 6 位序号）。",
+      "remedy": "这条事件拒判；查网关侧的流水号生成规则。"
+    },
+    {
+      "code": "REQUEST_ID_NOT_DISTINGUISHABLE",
+      "label": "流水号位填了业务单号",
+      "category": "attribution",
+      "meaning": "请求标识与归属键分不开（同一位填了业务单号）。",
+      "remedy": "这条事件拒判；查网关日志模板的字段用法。"
+    },
+    {
+      "code": "REQUEST_SERIAL_CONFLICT",
+      "label": "同一流水号绑过别的单",
+      "category": "attribution",
+      "meaning": "同一（接口编码，请求流水号）在别的事件里已经绑到另一张业务单。",
+      "remedy": "先到者认领，后到者转人工；查网关是否复用了流水号。"
+    },
+    {
+      "code": "ALIGN_MULTI_OWNER",
+      "label": "时间窗内多个候选",
+      "category": "attribution",
+      "meaning": "时间窗里命中多张业务单据，跨源对齐给不出唯一答案。",
+      "remedy": "走确定性收敛打分；达不到阈值就转人工。"
+    },
+    {
+      "code": "ALIGN_CLOCK_DRIFT",
+      "label": "两套时钟对不上",
+      "category": "attribution",
+      "meaning": "网关时间与 HIS 时间差得超过容忍阈值，可能是两边机器时钟不同步。",
+      "remedy": "先校时钟；在校准前别把这类事件判成无主。"
+    },
+    {
+      "code": "ALIGN_SOURCE_UNAVAILABLE",
+      "label": "对齐源不可用",
+      "category": "attribution",
+      "meaning": "HIS 只读视图这会儿取不到，跨源对齐做不了。",
+      "remedy": "查上面的 sql-view 类错误码；源恢复后重算。"
+    },
+    {
+      "code": "ALIGN_NO_CANDIDATE",
+      "label": "时间窗内没有候选",
+      "category": "attribution",
+      "meaning": "时间窗里一张业务单据都没命中。",
+      "remedy": "扩时间窗或核对单据状态；确认确实没有就按无主处理。"
+    },
+    {
+      "code": "MISSING_CONFIRMED_BY",
+      "label": "没填确认人",
+      "category": "submit-gate",
+      "meaning": "结论单没有人工确认人，闸门不放行。",
+      "remedy": "填上确认人姓名再提交；没填就不出站。"
+    },
+    {
+      "code": "NOTHING_SELECTED",
+      "label": "一条都没勾选",
+      "category": "submit-gate",
+      "meaning": "结论单里没有勾选任何受影响单据，也没有排除任何误报。",
+      "remedy": "逐条表态（确认或排除误报）后再提交。"
+    },
+    {
+      "code": "SELECTION_INCOMPLETE",
+      "label": "还有条目没表态",
+      "category": "submit-gate",
+      "meaning": "部分受影响单据既没确认也没排除。",
+      "remedy": "把没表态的条目逐条处理完；程序会点名是哪几条。"
+    },
+    {
+      "code": "SELECTED_OUT_OF_SCOPE",
+      "label": "勾到了范围外",
+      "category": "submit-gate",
+      "meaning": "勾选的条目不在本结论单的受影响列表里。",
+      "remedy": "重新按本单范围勾选；范围外的单号不能写进这张结论单。"
+    },
+    {
+      "code": "STATE_DRIFTED",
+      "label": "事件状态已变",
+      "category": "submit-gate",
+      "meaning": "起草之后这个事件被别的人处理过，状态指纹对不上。",
+      "remedy": "重新复核并重新起草结论单；不覆盖别人的结论。"
+    },
+    {
+      "code": "PERMIT_STALE",
+      "label": "许可已作废",
+      "category": "submit-gate",
+      "meaning": "确认之后勾选又变了，之前算出来的许可是过期的。",
+      "remedy": "按当前勾选重新确认后再提交；许可每次提交都现算，不吃缓存。"
+    },
+    {
+      "code": "DEGRADED_BLOCKED",
+      "label": "降级态被拦下",
+      "category": "submit-gate",
+      "meaning": "事件处于降级态（模型不可达，已退回规则对账），不许直接提交。",
+      "remedy": "先人工判读并结案降级，再提交结论单。"
+    },
+    {
+      "code": "EVENT_NOT_FOUND",
+      "label": "台账里没这个事件",
+      "category": "submit-gate",
+      "meaning": "台账里查不到这个事件指纹。",
+      "remedy": "先跑一次归因（npm run slice）让事件进台账。"
+    },
+    {
+      "code": "NO_VERDICT",
+      "label": "还没有影响面判定",
+      "category": "submit-gate",
+      "meaning": "这个事件还没跑过影响面分类，没有判定结论。",
+      "remedy": "先跑 npm run classify 出判定，再起草结论单。"
+    },
+    {
+      "code": "VERDICT_NOT_WRITABLE",
+      "label": "判定不可写回",
+      "category": "submit-gate",
+      "meaning": "判定是无主或拒判，不产出影响面结论。",
+      "remedy": "先在「待人工」里处理成能落结论的判定。"
+    },
+    {
+      "code": "ILLEGAL_TRANSITION",
+      "label": "非法状态迁移",
+      "category": "workflow",
+      "meaning": "这次状态跳转不在五个状态的合法迁移表里（跳步或倒退）。",
+      "remedy": "按合法迁移表逐步推进；状态不许跳着走。"
+    },
+    {
+      "code": "ITSM_ONLY_STATE",
+      "label": "终态不由产品侧推进",
+      "category": "workflow",
+      "meaning": "「厂商反馈」「已关闭」这两态只能由院内工单系统驱动。",
+      "remedy": "到院内工单系统里操作；产品侧只推进到「已派单」。"
+    },
+    {
+      "code": "MISSING_ACTOR",
+      "label": "没人署名",
+      "category": "workflow",
+      "meaning": "这次状态变更没写是谁做的。",
+      "remedy": "补上操作人；谁改的要留名。"
+    },
+    {
+      "code": "MISSING_BASIS",
+      "label": "没写依据",
+      "category": "workflow",
+      "meaning": "这次状态变更没写依据。",
+      "remedy": "补上依据（如工单号、复核意见）；无据可查的变更不许发生。"
+    },
+    {
+      "code": "UNKNOWN_STATE",
+      "label": "状态名不认识",
+      "category": "workflow",
+      "meaning": "目标状态不在五个状态里。",
+      "remedy": "只能用「待复核 / 已确认 / 已派单 / 厂商反馈 / 已关闭」之间的合法迁移。"
+    },
+    {
+      "code": "RECOMPUTE_INVALIDATED",
+      "label": "原归属结论失效",
+      "category": "recompute",
+      "meaning": "业务单据状态变了，原来的归属结论不再成立。",
+      "remedy": "看变更审计里的前后结论；已派单的不会被自动改写，需人工跟单。"
+    },
+    {
+      "code": "RECOMPUTE_TRANSFERRED",
+      "label": "归属转移到新单号",
+      "category": "recompute",
+      "meaning": "补写或改单生成了新单号，归属跟着转过去了。",
+      "remedy": "按新的单号跟进；旧单号的归属边已撤。"
+    },
+    {
+      "code": "RECOMPUTE_SOURCE_UNAVAILABLE",
+      "label": "重算时源不可用",
+      "category": "recompute",
+      "meaning": "重算时 HIS 只读视图取不到，结论保持不变。",
+      "remedy": "源恢复后重跑重算；期间不要按旧结论派单。"
+    },
+    {
+      "code": "BACKPRESSURE_TIMEOUT",
+      "label": "队列满已落盘",
+      "category": "backpressure",
+      "meaning": "有界缓冲满了且等待超时，这条落盘成待处理项。",
+      "remedy": "待处理项一条都没丢；源恢复后会被捞回来重跑。"
+    },
+    {
+      "code": "PROBE_TIMEOUT",
+      "label": "探活未应答",
+      "category": "probe",
+      "meaning": "探活在时限内没有应答：源既没连上，也没回话。",
+      "remedy": "先确认源本身在不在响应；与「连不上」的排查方向不同。"
+    },
+    {
+      "code": "PROBE_FAILED",
+      "label": "探活抛错",
+      "category": "probe",
+      "meaning": "探活过程直接抛了异常。",
+      "remedy": "看错误里的原始原因；配好之后重跑体检。"
+    },
+    {
+      "code": "SUBMIT_ERROR",
+      "label": "提交异常",
+      "category": "submit-gate",
+      "meaning": "提交过程出了未归类的异常。",
+      "remedy": "看错误里的原始原因；本产品不会在异常情况下推进业务状态。"
+    },
+    {
+      "code": "UNKNOWN",
+      "label": "未登记的错误码",
+      "category": "unknown",
+      "meaning": "这个错误码没登记在错误码字典里。",
+      "remedy": "按错误信息本身排查；确认后把码补进 data/error-codes.json。"
+    },
+    {
+      "code": "TICKET_WITHOUT_ID",
+      "label": "工单没有工单号",
+      "category": "itsm",
+      "meaning": "读院内工单历史时，某条工单没有工单号（响应缺字段或该条本身就是脏数据）。",
+      "remedy": "确认院内 ITSM 的工单列表响应是否改过字段；该条已跳过，不影响其余工单。"
+    },
+    {
+      "code": "TICKET_TIME_UNPARSABLE",
+      "label": "工单时间解析不出来",
+      "category": "itsm",
+      "meaning": "读院内工单历史时，某条工单的创建时间不是可解析的时间格式。",
+      "remedy": "确认院内 ITSM 返回的时间格式是否变更；该条已跳过，不影响其余工单。"
+    },
+    {
+      "code": "RESULT_TRUNCATED",
+      "label": "工单历史被截断",
+      "category": "itsm",
+      "meaning": "工单历史取到上限条数为止，后面还有页没取，结果标了「已截断」。",
+      "remedy": "按时间窗缩小范围再取，或调高取数上限；截断不影响已取到的那部分。"
+    },
+    {
+      "code": "PAYLOAD_BROKEN",
+      "label": "待重投请求体损坏",
+      "category": "outbound",
+      "meaning": "待重投队列里存的请求体解不开（JSON 损坏），这一单没法直接重投。",
+      "remedy": "人工核对这条结论单的内容，在界面上重新起草后派单；不要直接改队列里的数据。"
+    },
+    {
+      "code": "ROW_WITHOUT_BUSINESS_KEY",
+      "label": "视图行没有业务单号",
+      "category": "sql-view",
+      "meaning": "HIS 只读视图的某一行里没有业务单号，这一行认不出对应哪张单，已跳过。",
+      "remedy": "确认视图里业务单号字段是否改名或出现空值；该行已跳过，其余行照常取。"
+    },
+    {
+      "code": "ROW_TIME_UNPARSABLE",
+      "label": "视图行时间解析不出来",
+      "category": "sql-view",
+      "meaning": "HIS 只读视图的某一行更新时间不是可解析的时间格式，这一行没法对齐时间窗，已跳过。",
+      "remedy": "确认视图里的时间字段格式是否变更；该行已跳过，其余行照常取。"
+    },
+    {
+      "code": "NO_REVIEW",
+      "label": "没有歧义消解记录",
+      "category": "disambiguation",
+      "meaning": "这条事件没有走过歧义消解（没有候选清单），不能人工指定归属。",
+      "remedy": "先让程序跑一次歧义消解拿到候选清单，再做人工判读。"
+    },
+    {
+      "code": "MISSING_SELECTOR",
+      "label": "未填复核人",
+      "category": "disambiguation",
+      "meaning": "人工判读时没填复核人。归属改动必须留痕，不能匿名改。",
+      "remedy": "填上复核人姓名后重试；复核人会写进归因台账的审计流水。"
+    },
+    {
+      "code": "KEY_NOT_IN_CANDIDATES",
+      "label": "所选单号不在候选集里",
+      "category": "disambiguation",
+      "meaning": "人工判读时选的业务单号不在程序给出的候选集合里，不能指定归属。",
+      "remedy": "从候选清单里选一个；若确实都不对，说明归因取错了源，请补齐证据后重跑。"
+    },
+    {
+      "code": "ALREADY_SETTLED",
+      "label": "已判定到别的单号",
+      "category": "disambiguation",
+      "meaning": "这条事件已经判定到某个业务单号上，不许被另一次人工判读覆盖（先到者赢）。",
+      "remedy": "确认要不要改判：要改先在台账里撤回原结论，再重新判读，并写清改判理由。"
+    },
+    {
+      "code": "NOT_AMBIGUOUS",
+      "label": "当前不是歧义态",
+      "category": "disambiguation",
+      "meaning": "这条事件当前的判定不是「歧义」（可能已了结、已无主或已拒判），不能人工指定归属。",
+      "remedy": "看事件当前判定：歧义之外的状态请走对应的处置路径，不要在这里硬指定归属。"
+    }
+  ]
+}
